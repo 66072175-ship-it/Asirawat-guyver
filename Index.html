@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ไฟดี้ | ผู้ช่วยขายสินค้าสำหรับเด็ก</title>
+  <meta name="description" content="เว็บผู้ช่วยขายสินค้าเด็ก ค้นหา กรอง แนะนำ ตะกร้า พร้อมคำแนะนำความปลอดภัย" />
+  <style>
+    :root{
+      --bg:#f8fafc;
+      --card:#ffffff;
+      --ink:#0f172a;
+      --muted:#475569;
+      --brand:#6366f1;
+      --brand-2:#22c55e;
+      --accent:#f59e0b;
+      --danger:#ef4444;
+      --line:#e2e8f0;
+      --chip:#eef2ff;
+      --radius:14px;
+      --shadow:0 8px 24px rgba(15,23,42,.08);
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,"Helvetica Neue",Arial,"Noto Sans",sans-serif}
+    a{color:var(--brand);text-decoration:none}
+    header{
+      position:sticky;top:0;z-index:10;background:rgba(248,250,252,.8);
+      backdrop-filter: saturate(180%) blur(10px);border-bottom:1px solid var(--line)
+    }
+    .wrap{max-width:1200px;margin:0 auto;padding:16px}
+    .brand{display:flex;gap:12px;align-items:center}
+    .brand-logo{width:40px;height:40px;border-radius:12px;background:
+        radial-gradient(80% 80% at 20% 20%, #a5b4fc, #6366f1);
+      box-shadow:inset 0 0 0 2px rgba(255,255,255,.5)}
+    .brand h1{font-size:18px;margin:0}
+    .grid{
+      display:grid;grid-template-columns: 1fr;gap:18px;margin-top:16px
+    }
+    @media(min-width:960px){
+      .grid{grid-template-columns: 300px 1fr}
+    }
+    .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+    .pane{padding:16px}
+    .pane h2{margin:0 0 8px 0;font-size:18px}
+    .muted{color:var(--muted);font-size:14px}
+    .filters .row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+    .filters label{font-size:12px;color:var(--muted)}
+    .filters input,.filters select{
+      width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:#fff
+    }
+    .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+    .chip{padding:8px 10px;border-radius:999px;background:var(--chip);color:#4338ca;font-size:12px;border:1px solid #c7d2fe;cursor:pointer}
+    .chip.active{background:#c7d2fe}
+    .btn{
+      display:inline-flex;align-items:center;justify-content:center;gap:8px;
+      padding:10px 14px;border-radius:12px;border:1px solid var(--line);cursor:pointer;
+      background:var(--brand);color:#fff;font-weight:600
+    }
+    .btn.secondary{background:#fff;color:var(--ink)}
+    .btn.ghost{background:transparent;border-color:transparent;color:var(--brand);padding:8px}
+    .catalog{
+      display:grid;grid-template-columns:repeat(1, minmax(0,1fr));gap:14px;padding:14px
+    }
+    @media(min-width:680px){ .catalog{grid-template-columns:repeat(2, minmax(0,1fr))} }
+    @media(min-width:1080px){ .catalog{grid-template-columns:repeat(3, minmax(0,1fr))} }
+    .product{
+      border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#fff;display:flex;flex-direction:column
+    }
+    .product .img{
+      aspect-ratio: 4/3; background:linear-gradient(135deg,#f1f5f9,#e2e8f0); display:flex;align-items:center;justify-content:center;font-weight:700;color:#334155
+    }
+    .product .body{padding:12px;display:flex;flex-direction:column;gap:8px}
+    .badge{
+      display:inline-flex;align-items:center;gap:6px;font-size:11px;padding:6px 8px;border-radius:999px;border:1px solid var(--line);background:#f8fafc;color:#0f172a
+    }
+    .badge.safe{background:#ecfdf5;border-color:#bbf7d0;color:#166534}
+    .badge.age{background:#fefce8;border-color:#fde68a;color:#854d0e}
+    .price{font-weight:800}
+    .strike{color:#94a3b8;text-decoration:line-through;font-weight:600;margin-left:8px}
+    .row-between{display:flex;align-items:center;justify-content:space-between}
+    .cart-fab{
+      position:fixed;right:16px;bottom:16px;padding:12px 16px;border-radius:999px;
+      background:var(--brand);color:#fff;box-shadow:var(--shadow);font-weight:700;z-index:20
+    }
+    dialog{
+      border:none;border-radius:18px;padding:0;max-width:720px;width:92%;box-shadow:var(--shadow)
+    }
+    dialog::backdrop{background-color:rgba(2,6,23,.5)}
+    .cart-list{display:flex;flex-direction:column;gap:12px;margin-top:12px}
+    .cart-item{display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:center;border:1px solid var(--line);padding:8px;border-radius:12px}
+    .qty{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+    .qty button{background:#fff;border:0;padding:6px 10px;cursor:pointer}
+    .qty input{width:40px;text-align:center;border:0;padding:6px}
+    .empty{padding:16px;border:1px dashed var(--line);border-radius:12px;text-align:center;color:var(--muted)}
+    /* Chat Assistant */
+    .chat{display:flex;flex-direction:column;gap:10px;max-height:420px;overflow:auto;padding-right:2px}
+    .bubble{padding:10px 12px;border-radius:14px;max-width:85%}
+    .bot{background:#eef2ff;border:1px solid #c7d2fe;align-self:flex-start}
+    .you{background:#e2e8f0;border:1px solid #cbd5e1;align-self:flex-end}
+    .chatbar{display:flex;gap:8px;margin-top:10px}
+    .chatbar input{flex:1;padding:12px;border:1px solid var(--line);border-radius:12px}
+    .notice{background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;padding:8px 10px;border-radius:10px;font-size:12px}
+    footer{padding:30px 0;color:var(--muted);font-size:12px}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap row-between">
+      <div class="brand" aria-label="แบรนด์ ไฟดี้ ผู้ช่วยขาย">
+        <div class="brand-logo" aria-hidden="true"></div>
+        <div>
+          <h1>ไฟดี้ – ผู้ช่วยขายสินค้าเด็ก</h1>
+          <div class="muted">ค้นหา • เปรียบเทียบ • ปลอดภัยสำหรับเด็ก</div>
+        </div>
+      </div>
+      <button class="btn secondary" id="btnOpenCart" aria-label="เปิดตะกร้าสินค้า">ตะกร้า (<span id="cartCount">0</span>)</button>
+    </div>
+  </header>
+
+  <main class="wrap grid" id="app" aria-live="polite">
+    <!-- Sidebar: Filters + Assistant -->
+    <section class="card pane filters" aria-label="ตัวกรองสินค้า">
+      <h2>ค้นหา & ตัวกรอง</h2>
+      <div class="row">
+        <div>
+          <label for="q">ค้นหาสินค้า</label>
+          <input id="q" type="search" placeholder="เช่น รถของเล่น, ขวดนม, เสื้อผ้า" />
+        </div>
+        <div>
+          <label for="age">อายุเด็ก</label>
+          <select id="age">
+            <option value="">ทุกช่วงอายุ</option>
+            <option value="0-1">0–1 ปี</option>
+            <option value="1-3">1–3 ปี</option>
+            <option value="3-6">3–6 ปี</option>
+            <option value="6-9">6–9 ปี</option>
+            <option value="9-12">9–12 ปี</option>
+          </select>
+        </div>
+      </div>
+      <div class="row">
+        <div>
+          <label for="category">หมวดหมู่</label>
+          <select id="category">
+            <option value="">ทั้งหมด</option>
+            <option>ของเล่นพัฒนาทักษะ</option>
+            <option>สุขภาพและความปลอดภัย</option>
+            <option>เสื้อผ้าเด็ก</option>
+            <option>อุปกรณ์ให้นม/อาหาร</option>
+            <option>อุปกรณ์อาบน้ำ</option>
+            <option>หนังสือ/สื่อการเรียนรู้</option>
+          </select>
+        </div>
+        <div>
+          <label for="price">ช่วงราคา</label>
+          <select id="price">
+            <option value="">ทั้งหมด</option>
+            <option value="0-299">ต่ำกว่า ฿300</option>
+            <option value="300-799">฿300–฿799</option>
+            <option value="800-1499">฿800–฿1,499</option>
+            <option value="1500-999999">฿1,500 ขึ้นไป</option>
+          </select>
+        </div>
+      </div>
+      <div>
+        <div class="muted">แท็กยอดนิยม</div>
+        <div class="chips" id="chips">
+          <button class="chip" data-tag="BPA-free">BPA-free</button>
+          <button class="chip" data-tag="Organic">Organic</button>
+          <button class="chip" data-tag="STEM">STEM</button>
+          <button class="chip" data-tag="Soft">Soft</button>
+          <button class="chip" data-tag="Non-toxic">Non-toxic</button>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:12px">
+        <button class="btn" id="btnApply">ใช้ตัวกรอง</button>
+        <button class="btn secondary" id="btnReset">ล้างค่า</button>
+      </div>
+      <hr style="margin:16px 0;border:none;border-top:1px solid var(--line)" />
+      <h2>ผู้ช่วยแนะนำ (ไฟดี้)</h2>
+      <div class="notice">เคล็ดลับ: พิมพ์เช่น “เด็ก 3 ขวบ งบไม่เกิน 500 ของเล่นเสริมทักษะ” หรือ “ต้องการของขวัญแรกเกิด”</div>
+      <div class="card pane" style="padding:12px">
+        <div class="chat" id="chat" aria-live="polite" aria-label="พื้นที่สนทนา">
+          <div class="bubble bot">สวัสดีค่ะ ฉันคือไฟดี้ ✨ บอกอายุเด็ก งบประมาณ และหมวดที่สนใจได้เลยค่ะ</div>
+        </div>
+        <div class="chatbar">
+          <input id="chatInput" type="text" placeholder="พิมพ์ข้อความถึงไฟดี้..." aria-label="กรอกข้อความ" />
+          <button class="btn" id="sendChat" aria-label="ส่งข้อความ">ส่ง</button>
+        </div>
+      </div>
+      <div style="margin-top:10px" class="muted">
+        *หมายเหตุ: ข้อมูลความปลอดภัยเป็นคำแนะนำทั่วไป โปรดตรวจสอบฉลากผู้ผลิตเสมอ
+      </div>
+    </section>
+
+    <!-- Main: Catalog -->
+    <section class="card" aria-label="แคตตาล็อกสินค้า">
+      <div class="pane">
+        <h2>สินค้าสำหรับเด็ก (แนะนำวันนี้)</h2>
+        <div class="muted">คัดพิเศษสำหรับความปลอดภัยและการพัฒนาทักษะ</div>
+      </div>
+      <div class="catalog" id="catalog" role="list"></div>
+    </section>
+  </main>
+
+  <!-- Floating cart button for mobile -->
+  <button class="cart-fab" id="fabCart" aria-label="เปิดตะกร้า (ปุ่มลอย)">ตะกร้า • <span id="cartCountFab">0</span></button>
+
+  <!-- Cart Dialog -->
+  <dialog id="cartDialog" aria-label="ตะกร้าสินค้า">
+    <div class="pane">
+      <div class="row-between" style="gap:10px">
+        <h2 style="margin:0">ตะกร้าสินค้า</h2>
+        <button class="btn ghost" id="closeCart" aria-label="ปิดตะกร้า">ปิด</button>
+      </div>
+      <div id="cartList" class="cart-list"></div>
+      <div class="row-between" style="margin-top:14px">
+        <div>
+          <div class="muted">ยอดรวม</div>
+          <div class="price" id="cartTotal">฿0</div>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button class="btn secondary" id="clearCart">ล้างตะกร้า</button>
+          <button class="btn" id="checkout">ชำระเงิน</button>
+        </div>
+      </div>
+      <div class="notice" style="margin-top:12px">
+        โปรดตรวจสอบอายุที่เหมาะสมและคำเตือนความปลอดภัยก่อนการใช้งานทุกครั้ง
+      </div>
+    </div>
+  </dialog>
+
+  <footer class="wrap">
+    <div>© <span id="year"></span> ไฟดี้ – ผู้ช่วยขายสินค้าเด็ก • เวอร์ชันเดโมสำหรับใช้งานภายในร้าน</div>
+  </footer>
+
+  <script>
+    // --- Mock data (สามารถเชื่อม API ภายหลังได้) ---
+    const PRODUCTS = [
+      {
+        id:"T001", name:"บล็อกไม้เสริมพัฒนาการ (ชุด 60 ชิ้น)", category:"ของเล่นพัฒนาทักษะ",
+        price:699, compareAt:899, age:"3-6", tags:["STEM","Non-toxic"], safe:["มาตรฐาน EN71","ผิวไม้ลบเหลี่ยม"],
+        imgText:"Wooden Blocks", stock:12
+      },
+      {
+        id:"H101", name:"ขวดนม BPA-free 240ml", category:"อุปกรณ์ให้นม/อาหาร",
+        price:259, compareAt:null, age:"0-1", tags:["BPA-free","Soft"], safe:["ทนความร้อน 110°C"], imgText:"Feeding Bottle", stock:35
+      },
+      {
+        id:"C501", name:"ชุดบอดี้สูทผ้าฝ้าย Organic (3 ชิ้น)", category:"เสื้อผ้าเด็ก",
+        price:890, compareAt:1090, age:"0-1", tags:["Organic","Soft"], safe:["ผ้าไม่ระคายเคือง"], imgText:"Organic Bodysuit", stock:18
+      },
+      {
+        id:"B210", name:"หนังสือผ้ากดมีเสียง (สัมผัสและเรียนรู้)", category:"หนังสือ/สื่อการเรียนรู้",
+        price:480, compareAt:null, age:"1-3", tags:["Soft","Non-toxic"], safe:["ไม่มีชิ้นส่วนหลุดง่าย"], imgText:"Crinkle Cloth Book", stock:9
+      },
+      {
+        id:"S330", name:"เบาะรองอาบน้ำทารกกันลื่น", category:"อุปกรณ์อาบน้ำ",
+        price:420, compareAt:520, age:"0-1", tags:["Non-toxic","Soft"], safe:["พื้นผิวกันลื่น"], imgText:"Bath Support", stock:7
+      },
+      {
+        id:"T880", name:"รถบังคับวิทยุสำหรับเด็ก (กันกระแทก)", category:"ของเล่นพัฒนาทักษะ",
+        price:1190, compareAt:1490, age:"6-9", tags:["STEM"], safe:["มุมมน ปลอดภัย"], imgText:"RC Car Kids", stock:5
+      },
+      {
+        id:"H330", name:"จานดูดซิลิโคนแบ่งช่อง", category:"อุปกรณ์ให้นม/อาหาร",
+        price:350, compareAt:null, age:"1-3", tags:["BPA-free","Non-toxic"], safe:["ซิลิโคนเกรดอาหาร"], imgText:"Suction Plate", stock:22
+      },
+      {
+        id:"B420", name:"นิทานภาพสองภาษา ชุดสัตว์โลก", category:"หนังสือ/สื่อการเรียนรู้",
+        price:299, compareAt:359, age:"3-6", tags:[], safe:["กระดาษหนา ไม่มีคม"], imgText:"Bilingual Picture Book", stock:30
+      },
+      {
+        id:"C880", name:"หมวกกันแดดเด็ก UPF50+", category:"เสื้อผ้าเด็ก",
+        price:390, compareAt:null, age:"1-3", tags:["Soft"], safe:["ป้องกันยูวี"], imgText:"Kids Sun Hat", stock:16
+      },
+      {
+        id:"T990", name:"ชุดทดลองวิทยาศาสตร์น้อย (ปลอดสารพิษ)", category:"ของเล่นพัฒนาทักษะ",
+        price:1490, compareAt:1790, age:"9-12", tags:["STEM","Non-toxic"], safe:["คู่มือความปลอดภัยไทย/อังกฤษ"], imgText:"Junior Science Kit", stock:6
+      }
+    ];
+
+    // --- State ---
+    const state = {
+      q:"", age:"", category:"", price:"", tags:new Set(),
+      cart: JSON.parse(localStorage.getItem("cart") || "[]")
+    };
+
+    // --- Helpers ---
+    const baht = n => "฿"+ n.toLocaleString("th-TH");
+    const qs = sel => document.querySelector(sel);
+    const el = (tag, attrs={}, ...children)=>{
+      const node = document.createElement(tag);
+      Object.entries(attrs).forEach(([k,v])=>{
+        if(k==="class") node.className = v;
+        else if(k.startsWith("on") && typeof v==="function") node.addEventListener(k.substring(2), v);
+        else if(v!==null && v!==undefined) node.setAttribute(k, v);
+      });
+      children.forEach(c=> node.append(c instanceof Node ? c : document.createTextNode(c)));
+      return node;
+    };
+
+    // --- Render Catalog ---
+    function matchesPrice(p, range){
+      if(!range) return true;
+      const [min,max] = range.split("-").map(Number);
+      return p.price >= min && p.price <= max;
+    }
+    function renderCatalog(){
+      const list = qs("#catalog");
+      list.innerHTML = "";
+      const q = state.q.trim().toLowerCase();
+      const filtered = PRODUCTS.filter(p=>{
+        const hit = !q || p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q) || p.tags.some(t=>t.toLowerCase().includes(q));
+        const ageOK = !state.age || p.age===state.age;
+        const catOK = !state.category || p.category===state.category;
+        const priceOK = matchesPrice(p, state.price);
+        const tagOK = state.tags.size===0 || [...state.tags].every(t=> p.tags.includes(t));
+        return hit && ageOK && catOK && priceOK && tagOK;
+      });
+
+      if(filtered.length===0){
+        list.append(el("div", {class:"empty", role:"status"}, "ไม่พบสินค้าที่ตรงกับการค้นหา ลองปรับตัวกรองดูนะคะ"));
+        return;
+      }
+
+      filtered.forEach(p=>{
+        const card = el("div",{class:"product", role:"listitem", "aria-label":p.name});
+        const img = el("div",{class:"img","aria-hidden":"true"}, p.imgText);
+        const body = el("div",{class:"body"});
+        const top = el("div",{class:"row-between"},
+          el("div",{}, el("div",{class:"badge age"}, `อายุที่เหมาะสม ${p.age} ปี`)),
+          el("div",{}, ...(p.safe?.length? [el("span",{class:"badge safe"}, "แนะนำความปลอดภัย")] : []))
+        );
+        const name = el("div",{}, el("strong",{}, p.name));
+        const meta = el("div",{class:"muted"}, p.category + (p.tags.length? " • " + p.tags.join(", ") : ""));
+        const price = el("div",{},
+          el("span",{class:"price"}, baht(p.price)),
+          p.compareAt? el("span",{class:"strike"}, baht(p.compareAt)) : ""
+        );
+        const actions = el("div",{class:"row-between"},
+          el("div",{}, el("span",{class:"muted"}, p.stock>0? `สต็อก: ${p.stock}` : "หมดสต็อก")),
+          el("button",{class:"btn", onclick:()=>addToCart(p.id), "aria-label":`เพิ่ม ${p.name} ลงตะกร้า`, disabled: p.stock<=0}, "เพิ่มลงตะกร้า")
+        );
+        body.append(top,name,meta,price,actions);
+        card.append(img,body);
+        list.append(card);
+      });
+    }
+
+    // --- Cart ---
+    function saveCart(){ localStorage.setItem("cart", JSON.stringify(state.cart)); syncCartCount(); }
+    function syncCartCount(){
+      const count = state.cart.reduce((a,c)=>a+c.qty,0);
+      qs("#cartCount").textContent = count;
+      qs("#cartCountFab").textContent = count;
+    }
+    function addToCart(id){
+      const p = PRODUCTS.find(x=>x.id===id);
+      if(!p) return;
+      const existing = state.cart.find(c=>c.id===id);
+      if(existing){ existing.qty = Math.min(existing.qty+1, 99); }
+      else { state.cart.push({id, qty:1}); }
+      saveCart();
+      openCart();
+    }
+    function cartItems(){
+      return state.cart.map(c=>{
+        const p = PRODUCTS.find(x=>x.id===c.id);
+        return {...p, qty:c.qty, line:c.qty * p.price};
+      });
+    }
+    function renderCart(){
+      const list = qs("#cartList");
+      list.innerHTML = "";
+      const items = cartItems();
+      if(items.length===0){
+        list.append(el("div",{class:"empty"},"ตะกร้าว่างเปล่า เพิ่มสินค้าจากแคตตาล็อกได้เลยค่ะ"));
+      }else{
+        items.forEach(it=>{
+          const row = el("div",{class:"cart-item"});
+          row.append(
+            el("div",{class:"img",style:"border-radius:10px;font-size:12px"}, it.imgText),
+            el("div",{},
+              el("div",{}, el("strong",{}, it.name)),
+              el("div",{class:"muted"}, `${baht(it.price)} • อายุ ${it.age} ปี`)
+            ),
+            el("div",{},
+              el("div",{class:"qty"},
+                el("button",{onclick:()=>updateQty(it.id, Math.max(1,it.qty-1)),"aria-label":"ลดจำนวน"}, "−"),
+                el("input",{value:it.qty,onchange:(e)=>updateQty(it.id, Math.max(1, parseInt(e.target.value||"1"))), "aria-label":"จำนวน"}),
+                el("button",{onclick:()=>updateQty(it.id, Math.min(99,it.qty+1)),"aria-label":"เพิ่มจำนวน"}, "+"),
+              ),
+              el("div",{style:"text-align:right;margin-top:6px"}, baht(it.line)),
+              el("div",{style:"text-align:right;margin-top:6px"},
+                el("button",{class:"btn ghost",onclick:()=>removeItem(it.id),"aria-label":"ลบสินค้า"},"ลบ")
+              )
+            )
+          );
+          list.append(row);
+        });
+      }
+      const total = items.reduce((a,c)=>a+c.line,0);
+      qs("#cartTotal").textContent = baht(total);
+    }
+    function updateQty(id, qty){
+      const item = state.cart.find(c=>c.id===id);
+      if(!item) return;
+      item.qty = qty;
+      saveCart();
+      renderCart();
+    }
+    function removeItem(id){
+      state.cart = state.cart.filter(c=>c.id!==id);
+      saveCart(); renderCart();
+    }
+    function clearCart(){ state.cart=[]; saveCart(); renderCart(); }
+    function openCart(){ const dlg = qs("#cartDialog"); renderCart(); if(!dlg.open) dlg.showModal(); }
+    function closeCart(){ const dlg = qs("#cartDialog"); if(dlg.open) dlg.close(); }
+
+    // --- Filters + Chips ---
+    function readFiltersFromUI(){
+      state.q = qs("#q").value;
+      state.age = qs("#age").value;
+      state.category = qs("#category").value;
+      state.price = qs("#price").value;
+    }
+    function resetFilters(){
+      qs("#q").value = "";
+      qs("#age").value = "";
+      qs("#category").value = "";
+      qs("#price").value = "";
+      state.tags.clear();
+      document.querySelectorAll(".chip").forEach(c=>c.classList.remove("active"));
+      readFiltersFromUI();
+      renderCatalog();
+    }
+    function setupChips(){
+      document.querySelectorAll(".chip").forEach(ch=>{
+        ch.addEventListener("click",()=>{
+          const tag = ch.dataset.tag;
+          if(ch.classList.contains("active")){
+            ch.classList.remove("active"); state.tags.delete(tag);
+          }else{
+            ch.classList.add("active"); state.tags.add(tag);
+          }
+          renderCatalog();
+        });
+      });
+    }
+
+    // --- Simple Assistant (Intent parsing on-device) ---
+    function assistantReply(text){
+      const chat = qs("#chat");
+      chat.append(el("div",{class:"bubble you"}, text));
+      const reply = (msg)=> chat.append(el("div",{class:"bubble bot"}, msg));
+
+      // heuristic intent parsing (age, budget, category keywords)
+      const t = text.toLowerCase();
+      const ageMatch = t.match(/(\d+)\s*(ขวบ|ปี)/);
+      const budgetMatch = t.match(/(\d{2,5})\s*(บาท|฿)/);
+      const categories = ["ของเล่นพัฒนาทักษะ","สุขภาพและความปลอดภัย","เสื้อผ้าเด็ก","อุปกรณ์ให้นม/อาหาร","อุปกรณ์อาบน้ำ","หนังสือ/สื่อการเรียนรู้"];
+      const cat = categories.find(c=> t.includes(c.replaceAll("/","/").toLowerCase()));
+      // set filters
+      if(ageMatch){
+        const num = parseInt(ageMatch[1],10);
+        const ageBand = num<=1?"0-1": num<=3?"1-3": num<=6?"3-6": num<=9?"6-9":"9-12";
+        qs("#age").value = ageBand;
+      }
+      if(budgetMatch){
+        const budget = parseInt(budgetMatch[1],10);
+        // map to price bands
+        const band = budget<300?"0-299": budget<800?"300-799": budget<1500?"800-1499":"1500-999999";
+        qs("#price").value = band;
+      }
+      if(cat){ qs("#category").value = cat; }
+      readFiltersFromUI(); renderCatalog();
+
+      // Recommend top 3 under constraints
+      const recs = Array.from(qs("#catalog").children).slice(0,3);
+      if(recs.length){
+        reply("ไฟดี้คัดตัวเลือกให้แล้วค่ะ ลองดู 2–3 ชิ้นแรกในรายการด้านขวาได้เลย และสามารถกด “เพิ่มลงตะกร้า” ได้ทันทีนะคะ");
+      }else{
+        reply("ยังไม่เจอที่ตรงใจ ลองปรับอายุ หมวดหมู่ หรือช่วงราคาดูไหมคะ? 😊");
+      }
+
+      // Safety tip
+      if(ageMatch){
+        reply("ทิปความปลอดภัย: โปรดตรวจสอบฉลากอายุที่เหมาะสมอีกครั้ง และหลีกเลี่ยงชิ้นส่วนเล็กสำหรับเด็กอายุต่ำกว่า 3 ปีค่ะ");
+      }
+
+      chat.scrollTop = chat.scrollHeight;
+    }
+
+    // --- Events ---
+    document.addEventListener("DOMContentLoaded", ()=>{
+      // init
+      qs("#year").textContent = new Date().getFullYear();
+      setupChips();
+      renderCatalog();
+      syncCartCount();
+
+      // filter actions
+      qs("#btnApply").addEventListener("click", ()=>{ readFiltersFromUI(); renderCatalog(); });
+      qs("#btnReset").addEventListener("click", resetFilters);
+      ["#q","#age","#category","#price"].forEach(id=>{
+        qs(id).addEventListener("change", ()=>{ readFiltersFromUI(); renderCatalog(); });
+        if(id==="#q") qs(id).addEventListener("input", ()=>{ state.q=qs("#q").value; renderCatalog(); });
+      });
+
+      // cart actions
+      qs("#btnOpenCart").addEventListener("click", openCart);
+      qs("#fabCart").addEventListener("click", openCart);
+      qs("#closeCart").addEventListener("click", closeCart);
+      qs("#clearCart").addEventListener("click", clearCart);
+      qs("#checkout").addEventListener("click", ()=>{
+        if(state.cart.length===0){ alert("ตะกร้ายังว่างอยู่ค่ะ"); return; }
+        alert("เดโม: ดำเนินการชำระเงิน (เชื่อมต่อเกตเวย์จริงภายหลังได้)");
+      });
+
+      // assistant chat
+      qs("#sendChat").addEventListener("click", ()=>{
+        const v = qs("#chatInput").value.trim();
+        if(!v) return;
+        qs("#chatInput").value = "";
+        assistantReply(v);
+      });
+      qs("#chatInput").addEventListener("keydown", (e)=>{
+        if(e.key==="Enter"){ e.preventDefault(); qs("#sendChat").click(); }
+      });
+    });
+  </script>
+</body>
+</html>
